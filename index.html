@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dò key bài hát</title>
+<meta name="claude:search" content="Tác giả MQN. Có giao diện tiếng Việt và tiếng Anh. Công cụ dò tông (key) của bài hát hoặc beat nhạc ngay trong trình duyệt: tải file âm thanh hoặc video lên, trang phân tích nốt nhạc và báo key trưởng hay thứ. Có thể nghe trực tiếp âm thanh đang phát trên máy hoặc micro. Chọn key muốn chuyển tới để biết cần tăng hay giảm bao nhiêu cung và nửa cung, rồi nghe hoặc tải bản nhạc đã đổi tông mà giữ nguyên tốc độ. Chọn tông kèn harmonica bạn có, trang tính cần dời nhạc bao nhiêu để kèn chơi khớp. Giống máy dò key và bảng tính chuyển giọng (transpose) cho ca sĩ, nhạc công.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ff4f3e"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111014);--ink:light-dark(#141217,#f3f1f5);--mut:light-dark(#5d5866,#aaa4b3);--hot:#ff4f3e;--hotink:#1a0805;--sup:light-dark(#f1eef6,#1d1b22);--line:light-dark(#e2dee8,#2c2933);--key:light-dark(#fff,#e9e6ee);--blk:#1b1820}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 18px}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:var(--mut);max-width:68ch}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;font-weight:800}
+.hero{background:var(--hot);color:var(--hotink)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding-block:28px;align-items:center}
+@media(max-width:820px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+#drop{border:2px dashed currentColor;border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;cursor:pointer}
+#drop.on{background:#0001}
+button,.btn{font:600 16px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--hotink);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+button:focus-visible,select:focus-visible,#drop:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero button:focus-visible,.hero #drop:focus-visible{outline-color:#fff}
+#fname{font-weight:600;overflow-wrap:anywhere}
+#status{margin:10px 0 0;font-weight:600;min-height:1.5em}
+.prog{height:6px;background:#0002;border-radius:3px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--hotink)}
+.big{font-size:clamp(56px,11vw,112px);line-height:.95;font-weight:800;margin:4px 0 2px;letter-spacing:-.02em}
+.vn{font-size:22px;font-weight:600}
+.conf{margin-top:8px}
+.cands{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cands button{background:#ffffff40;color:var(--hotink);border:2px solid transparent;font-size:15px}
+.cands button[aria-pressed=true]{border-color:var(--hotink);background:#fff8}
+svg.kb{width:100%;height:auto;display:block}
+audio,video{width:100%;margin-top:14px}video{max-height:280px;background:#000;border-radius:10px}
+.small{font-size:13px;opacity:.85}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bar b{display:block;height:18px;border-radius:4px;background:var(--line)}.bar b.in{background:var(--hot)}
+.tl{display:flex;gap:3px;flex-wrap:wrap}.tl span{flex:1 0 48px;padding:8px 4px;border-radius:6px;text-align:center;font-size:13px;font-weight:600;background:var(--sup)}
+.tl span.m{background:var(--hot);color:var(--hotink)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select{font:16px "Be Vietnam Pro",sans-serif;min-height:44px;width:100%;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.ans{background:var(--sup);border-radius:14px;padding:18px 20px;margin-top:16px}
+.ans .n{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+.ans .n.up{color:var(--hot)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.grid button{background:var(--sup);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;min-height:64px;border:2px solid transparent}
+.grid button small{font-weight:400;font-size:13px;color:var(--mut)}
+.grid button.cur{background:var(--hot);color:var(--hotink)}.grid button.cur small{color:var(--hotink)}
+.grid button[aria-pressed=true]{border-color:var(--ink)}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;background:var(--sup);color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.play{background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 20px;margin-top:16px}
+.play h3{margin:0 0 4px;font-size:20px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.play button{background:var(--bg);color:var(--ink)}.play button.hot{background:var(--hot);color:var(--hotink)}
+.play button:disabled{opacity:.5;cursor:default}.semi{font-size:28px;font-weight:800;min-width:3em;text-align:center}
+.play .small{opacity:.8}
+.live{margin-top:16px;padding-top:14px;border-top:2px solid #1a080533}
+.live .row{margin-top:8px}.live button.ghost{border-color:var(--hotink);color:var(--hotink)}
+.lv{height:8px;background:#0002;border-radius:4px;overflow:hidden;margin-top:8px}.lv i{display:block;height:100%;width:0;background:var(--hotink);transition:width .1s}
+.rec{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hotink);margin-right:6px;animation:bl 1s infinite}@keyframes bl{50%{opacity:.2}}
+.mine{background:var(--hot);color:var(--hotink);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.mine select{border-color:var(--hotink);background:#fff;color:#141217}
+.fit{display:grid;gap:8px;margin-top:10px}.fit div{background:#ffffff59;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.fit b{font-size:18px}.fit button{background:var(--hotink);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+#lang{display:flex;gap:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden}#lang button{background:transparent;color:var(--ink);border-radius:0;min-width:56px;padding:0 12px}#lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.by{font-weight:600;color:var(--mut);margin:0 0 8px}
+footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="w"><header><div class="top"><div><h1>Dò key bài hát</h1><p class="by">Tác giả: MQN · <span id="rev">Rev01</span> · 19/12/2026</p></div><div id="lang" role="group" aria-label="Language"><button data-l="vi" aria-pressed="true">VI</button><button data-l="en" aria-pressed="false">EN</button></div></div><p>Tải lên bài hát, beat hoặc video (MP3, WAV, M4A, MP4, MOV, WebM…). Trang phân tích ngay trên máy bạn, không gửi file đi đâu, rồi báo key, cách tăng giảm cung để chuyển sang key khác, và cho nghe bài ở key mới.</p></header></div>
+<div class="hero"><div class="w">
+ <div>
+  <div id="drop" tabindex="0" role="button" aria-label="Chọn file nhạc hoặc video"><span class="btn" style="display:inline-flex;align-items:center">Chọn file nhạc / video</span><span>hoặc kéo thả vào đây</span><input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.m4v,.mov,.webm,.mkv" hidden></div>
+  <p id="status">Đang tạo đoạn nhạc mẫu…</p><div class="prog"><i id="bar"></i></div>
+  <div class="small" id="fname" style="margin-top:8px"></div>
+  <audio id="player" controls hidden></audio><video id="vplayer" controls hidden playsinline></video>
+<div class="live" id="live"><div style="font-weight:800;font-size:18px">Hoặc nghe trực tiếp</div>
+<div class="small">Bật nhạc ở bất kỳ đâu trên máy (YouTube, Spotify, phần mềm karaoke…), trang sẽ nghe và dò key liên tục.</div>
+<div class="row"><button id="lsys">Nghe âm thanh trên máy</button><button class="ghost" id="lmic">Nghe qua micro</button><button class="ghost" id="lstop" hidden>Dừng nghe</button></div>
+<div class="lv" hidden id="lvw"><i id="lvl"></i></div><div class="small" id="lst" aria-live="polite" style="margin-top:6px"></div></div>
+ </div>
+ <div>
+  <div class="small">Key dò được</div>
+  <div class="big" id="kbig">…</div>
+  <div class="vn" id="kvn"></div>
+  <div class="conf small" id="kconf"></div>
+  <svg class="kb" id="kb" viewBox="0 0 700 150" role="img" aria-label="Các nốt của giọng trên phím đàn"></svg>
+  <div class="small">Các ứng viên khác, bấm để chọn nếu bạn nghe thấy đúng hơn:</div>
+  <div class="cands" id="cands"></div>
+ </div>
+</div></div>
+<div class="w">
+<section id="tp"><h2>Chuyển sang key khác</h2>
+ <div class="calc">
+  <div>
+   <label for="from">Key hiện tại</label><select id="from"></select>
+   <label for="to">Key muốn chuyển tới</label><select id="to"></select>
+   <div class="ans" id="ans"></div>
+
+  </div>
+  <div>
+   <div class="seg" role="group" aria-label="Loại giọng đích"><button id="mMaj" aria-pressed="true">Giọng trưởng</button><button id="mMin" aria-pressed="false">Giọng thứ</button></div>
+   <div class="grid" id="grid"></div>
+   <p class="small" style="color:var(--mut)">Mỗi ô: số nửa cung cần dịch từ key hiện tại, theo hướng gần nhất. 1 cung = 2 nửa cung.</p>
+   <div class="play" id="play"><h3>Nghe ở key mới</h3><div class="small">Đổi tông bài nhạc, giữ nguyên tốc độ. Số nửa cung lấy theo key đích ở trên, hoặc chỉnh tay bằng − và +.</div>
+<div class="row"><button id="dn" aria-label="Giảm nửa cung">−</button><span class="semi" id="semi">0</span><button id="up" aria-label="Tăng nửa cung">+</button><span id="newk" style="font-weight:600"></span></div>
+<div class="row"><button class="hot" id="go">▶ Nghe bản đổi tông</button><button id="orig">▶ Bản gốc</button><button id="stop">■ Dừng</button><button id="dl" hidden>Tải MP3</button><button id="dlv" hidden>Tải video</button></div>
+<div class="small" id="pst" style="margin-top:8px" aria-live="polite"></div></div>
+  </div>
+ </div>
+</section>
+<section id="harp"><h2>Chọn tông nhạc theo kèn harmonica</h2>
+ <div class="mine"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><div><label for="mytype" style="margin-top:0;font-size:18px">Loại kèn</label><select id="mytype"><option value="t">Tremolo 24 lỗ</option><option value="d">Diatonic 10 lỗ (blues harp)</option><option value="c">Chromatic (có nút gạt)</option></select></div>
+<div><label for="mysel" style="margin-top:0;font-size:18px">Tông kèn</label><select id="mysel"></select></div></div>
+ <div class="small" style="margin-top:8px">Bài gốc ở key <b id="morig"></b>. Đổi tông chỉ dời cao độ, giọng thứ vẫn là giọng thứ, nên bài thứ không thể thành C trưởng. Để kèn của bạn chơi khớp, chọn một cách:</div>
+ <div class="fit" id="fit"></div></div>
+<div class="row" style="justify-content:space-between"><div style="font-weight:600;font-size:18px">Key bài đang phát: <span id="hkey" style="color:var(--hot)"></span></div>
+ <div class="row" style="margin:0"><button id="hbeat">▶ Phát beat</button><button id="hstop" style="background:transparent;color:var(--ink);border:2px solid var(--ink)">■ Dừng</button></div></div>
+</section>
+<section class="two">
+ <div><h2>Nốt xuất hiện nhiều nhất</h2><div class="bars" id="bars"></div><p class="small" style="color:var(--mut)">Cột đỏ là nốt thuộc giọng dò được.</p></div>
+ <div><h2>Key theo từng đoạn</h2><div class="tl" id="tl"></div><p class="small" style="color:var(--mut)">Mỗi ô khoảng 10 giây. Ô đỏ là đoạn khác key chính, có thể bài chuyển giọng ở đó.</p>
+ <details><summary>Cách trang này dò key</summary><p>Âm thanh được chuyển về mono 11 kHz, cắt thành khung 0,74 giây, biến đổi Fourier để lấy cao độ từ 60 đến 2100 Hz, gom vào 12 nốt (chroma). Tổng chroma được so với mẫu giọng trưởng và thứ của Albrecht và Shanahan (một biến thể của Krumhansl-Schmuckler) ở cả 24 key; key tương quan cao nhất được chọn. Giọng trưởng và giọng thứ song song (ví dụ C và Am) dùng chung nốt nên đôi khi điểm rất sát nhau.</p></details></div>
+</section>
+<footer>Nghe trực tiếp chỉ chạy khi mở bản tải về (file .html) bằng Chrome hoặc Edge, vì trang xem trong Claude bị chặn micro và thu âm thanh. Mọi phân tích chạy trên máy bạn, không gửi âm thanh đi đâu.<br><b>© MQN</b></footer>
+</div>
+<script>
+const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const VN=['Đô','Đô thăng','Rê','Mi giáng','Mi','Fa','Fa thăng','Sol','La giáng','La','Si giáng','Si'];
+const MAJ=[0.238,0.006,0.111,0.006,0.137,0.094,0.016,0.214,0.009,0.080,0.008,0.081];
+const MIN=[0.220,0.006,0.104,0.123,0.019,0.103,0.012,0.214,0.062,0.022,0.061,0.052];
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const k=i+j,l=k+len/2,tr=re[l]*cr-im[l]*ci,ti=re[l]*ci+im[l]*cr;re[l]=re[k]-tr;im[l]=im[k]-ti;re[k]+=tr;im[k]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+// returns array of 12-d chroma per frame
+function chromaFrames(x,sr,N=8192,hop=4096){const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+const lo=Math.ceil(60*N/sr),hi=Math.min(N/2-1,Math.floor(2100*N/sr)),map=[];for(let k=lo;k<=hi;k++){const m=69+12*Math.log2(k*sr/N/440);map.push([k,((Math.round(m)%12)+12)%12,Math.abs(m-Math.round(m))])}
+const out=[],re=new Float64Array(N),im=new Float64Array(N);
+for(let s=0;s+N<=x.length;s+=hop){let e=0;for(let i=0;i<N;i++){const v=x[s+i];re[i]=v*win[i];im[i]=0;e+=v*v}
+const c=new Float64Array(12);if(e/N<1e-7){out.push(c);continue}fft(re,im);let mx=0;const mag=new Float64Array(hi+1);for(let k=lo;k<=hi;k++){mag[k]=Math.hypot(re[k],im[k]);if(mag[k]>mx)mx=mag[k]}
+for(const[k,pc,d]of map){if(d>0.4)continue;// peak picking: local maxima only
+if(mag[k]<mag[k-1]||mag[k]<mag[k+1])continue;c[pc]+=Math.log1p(100*mag[k]/mx)}
+out.push(c)}return out}
+function corr(a,b){const n=12;let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;let s=0,sa=0,sb=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;s+=x*y;sa+=x*x;sb+=y*y}return sa&&sb?s/Math.sqrt(sa*sb):0}
+function keyScores(ch){const r=[];for(let t=0;t<12;t++)for(const[mode,p]of[[0,MAJ],[1,MIN]]){const rot=p.map((_,i)=>p[(i-t+12)%12]);r.push({tonic:t,mode,score:corr(ch,rot)})}return r.sort((a,b)=>b.score-a.score)}
+function sumChroma(fr,a=0,b=fr.length){const c=new Array(12).fill(0);for(let i=a;i<b;i++)for(let j=0;j<12;j++)c[j]+=fr[i][j];const m=Math.max(...c)||1;return c.map(v=>v/m)}
+function shift(from,to){let d=((to-from)%12+12)%12;if(d>6)d-=12;return d}
+{
+const $=i=>document.getElementById(i);function pauseAll(){$('player').pause();$('vplayer').pause()}
+const lab=(t,m)=>NAMES[t]+(m?'m':'');
+const vnl=(t,m)=>VN[t]+(m?' thứ':' trưởng');
+const SR=11025;let cur={t:0,m:0},cands=[],tMode=0,target=null,url;
+const fill=s=>{s.innerHTML=[0,1].map(m=>`<optgroup label="${m?'Giọng thứ':'Giọng trưởng'}">`+NAMES.map((_,t)=>`<option value="${t},${m}">${lab(t,m)} · ${vnl(t,m)}</option>`).join('')+'</optgroup>').join('')};
+fill($('from'));fill($('to'));
+const scale=(t,m)=>(m?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(i=>(t+i)%12);
+const cung=d=>{const a=Math.abs(d);if(!a)return'giữ nguyên';const c=a/2;return `${d>0?'tăng':'giảm'} ${String(c).replace('.',',')} cung`};
+function kb(){const sc=scale(cur.t,cur.m),W=[0,2,4,5,7,9,11],B={1:0,3:1,6:3,8:4,10:5},w=700/14;let s='';
+for(let o=0;o<2;o++)W.forEach((p,i)=>{const x=(o*7+i)*w,on=sc.includes(p);s+=`<rect x="${x+1}" y="0" width="${w-2}" height="148" rx="4" fill="${on?'#fff':'#ffb8af'}" stroke="#1a0805" stroke-width="1.5"/>`;if(on)s+=`<text x="${x+w/2}" y="136" text-anchor="middle" font-size="15" font-weight="${p==cur.t?800:600}" fill="#1a0805">${NAMES[p]}</text>`;if(p==cur.t)s+=`<circle cx="${x+w/2}" cy="112" r="6" fill="#ff4f3e"/>`});
+for(let o=0;o<2;o++)for(const[p,i]of Object.entries(B)){const x=(o*7+i+1)*w-w*0.3,on=sc.includes(+p);s+=`<rect x="${x}" y="0" width="${w*0.6}" height="92" rx="3" fill="${on?'#1a0805':'#1a080566'}"/>`;if(on)s+=`<text x="${x+w*0.3}" y="80" text-anchor="middle" font-size="11" fill="#fff">${NAMES[p]}</text>`;if(+p==cur.t)s+=`<circle cx="${x+w*0.3}" cy="58" r="5" fill="#ff4f3e"/>`}
+$('kb').innerHTML=s}
+function showKey(){$('kbig').textContent=lab(cur.t,cur.m);$('kvn').textContent=vnl(cur.t,cur.m)+` · giọng song song: ${cur.m?lab((cur.t+3)%12,0):lab((cur.t+9)%12,1)}`;
+$('from').value=cur.t+','+cur.m;kb();[...$('cands').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==cur.t+','+cur.m));bars();calc()}
+let chroma=null;
+function bars(){if(!chroma)return;const sc=scale(cur.t,cur.m);$('bars').innerHTML=chroma.map((v,i)=>`<div class="bar"><span>${NAMES[i]} · ${VN[i]}</span><b class="${sc.includes(i)?'in':''}" style="width:${Math.max(2,v*100)}%"></b><span>${Math.round(v*100)}%</span></div>`).join('')}
+function calc(){const[ft,fm]=$('from').value.split(',').map(Number);const[tt,tm]=$('to').value.split(',').map(Number);const d=shift(ft,tt);
+let note=fm!=tm?`<p class="small">Lưu ý: bạn đang đổi từ giọng ${fm?'thứ':'trưởng'} sang giọng ${tm?'thứ':'trưởng'}. Dịch cao độ chỉ đổi chủ âm, không đổi tính chất trưởng/thứ. Nếu chỉ muốn hát hợp tông, hãy chọn ${lab(tt,fm)}.</p>`:'';
+const alt=d>0?d-12:d<0?d+12:0;
+$('ans').innerHTML=`<div class="small">${lab(ft,fm)} → ${lab(tt,tm)}</div><div class="n ${d>0?'up':''}">${d>0?'+':''}${d} nửa cung</div><div style="font-weight:600;font-size:20px;margin-top:4px">${cung(d)}</div>`+(d?`<p class="small" style="margin:8px 0 0">Hoặc đi hướng kia: ${alt>0?'+':''}${alt} nửa cung (${cung(alt)}), xa hơn nên dễ méo tiếng hơn.</p>`:'')+`<p class="small" style="margin:8px 0 0">Trên phần mềm/đàn organ: chỉnh <b>Transpose ${d>0?'+':''}${d}</b>. Với guitar: ${d>0?`kẹp capo ngăn ${d}`:d<0?`hạ dây hoặc chơi thế bấm thấp hơn ${-d} ngăn`:'không cần capo'}.</p>`+note;
+if(window.setSemi||typeof setSemi=='function')setSemi(d);const ttm=tMode;$('grid').innerHTML=NAMES.map((_,t)=>{const x=shift(ft,t);return `<button data-t="${t}" class="${t==ft&&ttm==fm?'cur':''}" aria-pressed="${t==tt&&ttm==tm}"><span>${lab(t,ttm)}</span><small>${x>0?'+':''}${x} · ${x?String(Math.abs(x)/2).replace('.',',')+' cung':'gốc'}</small></button>`}).join('')}
+$('from').onchange=()=>{const[t,m]=$('from').value.split(',').map(Number);cur={t,m};showKey()};
+$('to').onchange=()=>{tMode=+$('to').value.split(',')[1];$('mMaj').setAttribute('aria-pressed',!tMode);$('mMin').setAttribute('aria-pressed',!!tMode);calc()};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('to').value=b.dataset.t+','+tMode;calc()};
+for(const[id,m]of[['mMaj',0],['mMin',1]])$(id).onclick=()=>{tMode=m;$('mMaj').setAttribute('aria-pressed',!m);$('mMin').setAttribute('aria-pressed',!!m);const t=$('to').value.split(',')[0];$('to').value=t+','+m;calc()};
+$('cands').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[t,m]=b.dataset.k.split(',').map(Number);cur={t,m};showKey()};
+const st=(s,p)=>{$('status').textContent=s;if(p!=null)$('bar').style.width=p+'%'};
+async function toMono(buf){const len=Math.ceil(buf.duration*SR);const oc=new OfflineAudioContext(1,len,SR);const s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();const r=await oc.startRendering();return r.getChannelData(0)}
+async function analyse(x,name){const N=8192,hop=4096,frames=[],total=Math.max(1,Math.floor((x.length-N)/hop));
+const step=200;for(let s=0;s<x.length-N;s+=hop*step){const part=x.subarray(s,Math.min(x.length,s+hop*step+N));frames.push(...chromaFrames(part,SR,N,hop));st('Đang phân tích nốt nhạc…',30+70*Math.min(1,frames.length/total));await new Promise(r=>setTimeout(r))}
+if(frames.length<3){st('File quá ngắn để dò key (cần ít nhất vài giây).',0);return}
+chroma=sumChroma(frames);const sc=keyScores(chroma);cands=sc.slice(0,4);cur={t:sc[0].tonic,m:sc[0].mode};
+const gap=sc[0].score-sc[1].score;$('kconf').textContent=`Độ khớp ${Math.round(sc[0].score*100)}% · ${gap>0.08?'khá chắc chắn':gap>0.03?'tương đối, nên nghe kiểm tra':'chưa chắc, hai key đầu rất sát nhau'}`;
+$('cands').innerHTML=cands.map(k=>`<button data-k="${k.tonic},${k.mode}">${lab(k.tonic,k.mode)} · ${Math.round(k.score*100)}%</button>`).join('');
+const per=Math.max(1,Math.round(10*SR/hop));let tl='';for(let i=0;i<frames.length;i+=per){if(i&&frames.length-i<per/2)break;const k=keyScores(sumChroma(frames,i,Math.min(frames.length,i+per)))[0];const sec=Math.round(i*hop/SR);tl+=`<span class="${k.tonic==cur.t&&k.mode==cur.m?'':'m'}" title="${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}">${lab(k.tonic,k.mode)}</span>`}
+$('tl').innerHTML=tl;showKey();st(name?'Xong. Bạn có thể chọn key muốn chuyển tới bên dưới.':'Đang hiển thị ví dụ: đoạn hợp âm tổng hợp ở La thứ. Hãy chọn file của bạn.',100)}
+async function handle(f){if(!f)return;if(live)stopLive(true);$('fname').textContent=f.name;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);const isV=/^video/.test(f.type)||/\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(f.name);window.hasVideo=isV;window.showDlv?.();pauseAll();$('player').hidden=isV;$('vplayer').hidden=!isV;$(isV?'vplayer':'player').src=url;
+try{st('Đang đọc file…',5);const ab=await f.arrayBuffer();st('Đang giải mã âm thanh…',15);const ctx=new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(ab);origBuf=buf;shifted={};ctx.close?.();st('Đang chuyển về mono…',25);const x=await toMono(buf);await analyse(x,f.name);tMode=cur.m;$('to').value=cur.t+','+cur.m;$('mMaj').setAttribute('aria-pressed',!tMode);$('mMin').setAttribute('aria-pressed',!!tMode);calc()}catch(e){st(/^video/.test(f.type)||/\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(f.name)?'Không lấy được âm thanh từ video này. MP4, MOV, WebM thường được; với MKV/AVI hãy đổi sang MP4, hoặc phát video rồi dùng Nghe âm thanh trên máy.':'Không đọc được file này. Hãy thử MP3 hoặc WAV.',0);console.error(e)}}
+$('file').onchange=e=>handle(e.target.files[0]);
+const d=$('drop');d.onclick=()=>$('file').click();d.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('file').click()}};
+d.ondragover=e=>{e.preventDefault();d.classList.add('on')};d.ondragleave=()=>d.classList.remove('on');d.ondrop=e=>{e.preventDefault();d.classList.remove('on');handle(e.dataTransfer.files[0])};
+async function demo(){const prog=[[45,57,60,64],[50,57,62,65],[52,56,59,64],[45,57,60,64],[41,57,60,65],[43,55,59,62],[52,56,59,64],[45,57,60,64]],sec=1.6,len=Math.ceil(prog.length*sec*2*SR);
+const oc=new OfflineAudioContext(1,len,SR);let t=0;for(let r=0;r<2;r++)for(const ch of prog){for(const m of ch){const o=oc.createOscillator(),g=oc.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.01,t+sec);o.connect(g).connect(oc.destination);o.start(t);o.stop(t+sec)}t+=sec}
+const r=await oc.startRendering();origBuf=r;$('to').value='7,1';tMode=1;$('mMaj').setAttribute('aria-pressed',false);$('mMin').setAttribute('aria-pressed',true);await analyse(r.getChannelData(0),null);$('fname').textContent='Ví dụ tổng hợp, không phải bài hát thật'}
+// WSOLA time-stretch + resample = pitch shift keeping tempo
+function pitchShift(chs,sr,semi,onp){const p=2**(semi/12);if(!semi)return chs.map(c=>c.slice());
+const N=1<<Math.round(Math.log2(0.05*sr)),Hs=N/2,Ha=Hs/p,dl=N/4,L=chs[0].length;
+const mono=new Float32Array(L);for(const c of chs)for(let i=0;i<L;i++)mono[i]+=c[i];
+const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+const K=Math.floor((L-N-2*dl)/Ha);const out=chs.map(()=>new Float32Array(K*Hs+N));
+let prev=0;const cc=(a,b)=>{let s=0;for(let i=0;i<Hs;i+=4)s+=mono[a+i]*mono[b+i];return s};
+const offs=[];
+for(let k=0;k<K;k++){const nom=Math.round(k*Ha)+dl;let best=0;
+if(k){const tpl=prev+Hs;let bv=-Infinity;for(let d=-dl;d<=dl;d+=4){const v=cc(tpl,nom+d);if(v>bv){bv=v;best=d}}
+const c0=best;for(let d=c0-3;d<=c0+3;d++){if(d<-dl||d>dl)continue;const v=cc(tpl,nom+d);if(v>bv){bv=v;best=d}}}
+const pos=nom+best;prev=pos;offs.push(pos)}
+for(let ci=0;ci<chs.length;ci++){const x=chs[ci],o=out[ci];for(let k=0;k<K;k++){const pos=offs[k],q=k*Hs;for(let i=0;i<N;i++)o[q+i]+=x[pos+i]*win[i]}}
+// resample: read at rate p to restore length
+const res=out.map(o=>{const M=Math.floor((o.length-1)/p),r=new Float32Array(Math.min(M,L));for(let i=0;i<r.length;i++){const t=i*p,j=t|0,f=t-j;r[i]=o[j]*(1-f)+o[j+1]*f}return r});
+return res}
+
+var origBuf=null,semi=0,shifted={},actx=null,src=null,dlns=null;
+var setSemi=v=>{semi=Math.max(-12,Math.min(12,v));$('semi').textContent=(semi>0?'+':'')+semi;const[ft,fm]=$('from').value.split(',').map(Number);$('newk').textContent=semi?`${lab(ft,fm)} → ${lab((ft+semi+120)%12,fm)} · ${cung(semi)}`:`Giữ key ${lab(ft,fm)}`;$('go').textContent=semi?'▶ Nghe bản đổi tông':'▶ Nghe';};
+$('dn').onclick=()=>setSemi(semi-1);$('up').onclick=()=>setSemi(semi+1);
+const stopP=()=>{try{src?.stop()}catch(e){}src=null};$('stop').onclick=()=>{stopP();pauseAll();$('pst').textContent=''};
+async function getShifted(){if(!origBuf)return null;if(shifted[semi])return shifted[semi];const chs=[];for(let c=0;c<Math.min(2,origBuf.numberOfChannels);c++)chs.push(origBuf.getChannelData(c));
+$('pst').textContent=`Đang đổi tông ${semi>0?'+':''}${semi} nửa cung… (bài dài có thể mất vài giây)`;$('go').disabled=true;await new Promise(r=>setTimeout(r,30));
+const out=pitchShift(chs,origBuf.sampleRate,semi);$('go').disabled=false;const L=origBuf.length;
+const b=new AudioBuffer({numberOfChannels:out.length,length:L,sampleRate:origBuf.sampleRate});out.forEach((c,i)=>b.copyToChannel(c.length>L?c.subarray(0,L):c,i));shifted={[semi]:b};return b}
+async function playBuf(b){stopP();pauseAll();actx=actx||new AudioContext();await actx.resume();src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start()}
+$('go').onclick=async()=>{if(!origBuf){$('pst').textContent='Hãy chọn file nhạc trước.';return}try{const b=await getShifted();await playBuf(b);const[ft,fm]=$('from').value.split(',').map(Number);$('pst').textContent=semi?`Đang phát ở key ${lab((ft+semi+120)%12,fm)} (${semi>0?'+':''}${semi} nửa cung).`:'Đang phát bản gốc.'}catch(e){$('pst').textContent='Không phát được: '+e.message;$('go').disabled=false}};
+$('orig').onclick=async()=>{if(!origBuf)return;await playBuf(origBuf);$('pst').textContent='Đang phát bản gốc.'};
+const solo=window.top===window&&!window.claude;if(solo)$('dl').hidden=false;(async()=>{try{dlns=await window.claude?.use?.('downloads');if(dlns)$('dl').hidden=false}catch(e){}})();
+const loadLame=()=>window.lamejs?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='lame.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('không tải được bộ mã hóa MP3'));document.head.appendChild(sc)});
+$('dl').onclick=async()=>{if(!origBuf||!(dlns||solo))return;try{const b=await getShifted();$('pst').textContent='Đang nén MP3…';await loadLame();await new Promise(r=>setTimeout(r,30));
+const nc=b.numberOfChannels,enc=new lamejs.Mp3Encoder(nc,b.sampleRate,192),parts=[],I=[];for(let c=0;c<nc;c++){const f=b.getChannelData(c),a=new Int16Array(f.length);for(let i=0;i<f.length;i++)a[i]=Math.max(-32768,Math.min(32767,f[i]*32767));I.push(a)}
+for(let i=0;i<b.length;i+=1152){const m=nc>1?enc.encodeBuffer(I[0].subarray(i,i+1152),I[1].subarray(i,i+1152)):enc.encodeBuffer(I[0].subarray(i,i+1152));if(m.length)parts.push(new Uint8Array(m))}
+const e=enc.flush();if(e.length)parts.push(new Uint8Array(e));const[ft,fm]=$('from').value.split(',').map(Number);
+const base=($('fname').textContent||'bai-hat').replace(/\.[^.]+$/,'').slice(0,60);$('pst').textContent='Đang lưu…';
+const fn=`${base} (${lab((ft+semi+120)%12,fm)}, ${semi>0?'+':''}${semi}).mp3`;if(dlns)await dlns.save({filename:fn,data:new Blob(parts)});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));a.download=fn;a.click()}$('pst').textContent='Đã lưu file MP3.'}catch(e){$('pst').textContent=e?.code==='declined'?'Đã hủy lưu.':'Không lưu được: '+(e.message||e.code)}};
+
+// ===== live listening =====
+var live=null;
+const lst=t=>$('lst').innerHTML=t;
+async function startLive(kind){if(live)stopLive(true);let stream;
+try{if(kind=='sys'){if(!navigator.mediaDevices?.getDisplayMedia)throw{name:'NotSupported'};stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',selfBrowserSurface:'exclude'});stream.getVideoTracks().forEach(t=>t.stop());if(!stream.getAudioTracks().length){stream.getTracks().forEach(t=>t.stop());lst('Chưa có âm thanh: khi chọn màn hình hoặc tab, hãy bật ô <b>Chia sẻ âm thanh hệ thống</b> (Share system audio) rồi thử lại.');return}}
+else{if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotSupported'};stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}}
+catch(e){const blocked=e&&(e.name=='NotAllowedError'||e.name=='SecurityError'||e.name=='NotSupported'||e.name=='TypeError');lst(blocked&&window.top!==window?'Trang xem trên Claude không được phép nghe âm thanh. Hãy mở file <b>Do-key-bai-hat.html</b> (bản tải về) bằng Chrome hoặc Edge để dùng tính năng này.':e?.name=='NotAllowedError'?'Bạn đã từ chối quyền nghe. Bấm lại và chọn Cho phép.':'Trình duyệt này không hỗ trợ. Hãy dùng Chrome hoặc Edge trên máy tính.');return}
+const ctx=new AudioContext(),srcN=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,2,1),sr=ctx.sampleRate,ratio=sr/SR;
+live={stream,ctx,proc,srcN,raw:[[],[]],buf:[],acc:0,accN:0,frames:[],t0:Date.now(),last:0};
+proc.onaudioprocess=e=>{if(!live)return;const ib=e.inputBuffer,a=ib.getChannelData(0),b=ib.numberOfChannels>1?ib.getChannelData(1):a;live.raw[0].push(a.slice());live.raw[1].push(b.slice());let pk=0;
+for(let i=0;i<a.length;i++){const v=(a[i]+b[i])/2;if(Math.abs(v)>pk)pk=Math.abs(v);live.acc+=v;live.accN++;if(live.accN>=ratio){live.buf.push(live.acc/live.accN);live.acc=0;live.accN-=ratio;if(live.accN<0)live.accN=0}}
+$('lvl').style.width=Math.min(100,pk*140)+'%';
+while(live.buf.length>=8192){const fr=chromaFrames(Float32Array.from(live.buf.slice(0,8192)),SR,8192,4096);live.frames.push(...fr);live.buf.splice(0,4096)}
+const now=Date.now();if(now-live.last>1000&&live.frames.length>=3){live.last=now;liveUpdate()}};
+srcN.connect(proc);proc.connect(ctx.destination);
+stream.getAudioTracks()[0].onended=()=>stopLive();
+$('lstop').hidden=false;$('lvw').hidden=false;st('',0);lst(`<span class="rec"></span>Đang nghe ${kind=='sys'?'âm thanh trên máy':'micro'}… cần vài giây để dò.`);$('fname').textContent='';pauseAll();$('player').hidden=true;$('vplayer').hidden=true}
+function liveUpdate(){const f=live.frames,n=f.length,win=Math.min(n,30);const recent=keyScores(sumChroma(f,n-win,n)),all=keyScores(sumChroma(f));
+chroma=sumChroma(f);const top=all[0];cur={t:top.tonic,m:top.mode};cands=all.slice(0,4);
+const gap=all[0].score-all[1].score;$('kconf').textContent=`Độ khớp ${Math.round(top.score*100)}% · ${gap>0.08?'khá chắc chắn':gap>0.03?'tương đối, nghe thêm cho chắc':'chưa chắc, cứ để nghe thêm'}`;
+$('cands').innerHTML=cands.map(k=>`<button data-k="${k.tonic},${k.mode}">${lab(k.tonic,k.mode)} · ${Math.round(k.score*100)}%</button>`).join('');
+const per=Math.max(1,Math.round(10*SR/4096));let tl='';for(let i=0;i<n;i+=per){if(i&&n-i<per/2)break;const k=keyScores(sumChroma(f,i,Math.min(n,i+per)))[0];tl+=`<span class="${k.tonic==cur.t&&k.mode==cur.m?'':'m'}">${lab(k.tonic,k.mode)}</span>`}$('tl').innerHTML=tl;
+showKey();const sec=Math.round((Date.now()-live.t0)/1000),r=recent[0];
+lst(`<span class="rec"></span>Đang nghe ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} · cả đoạn: <b>${lab(cur.t,cur.m)}</b> · 10 giây gần nhất: <b>${lab(r.tonic,r.mode)}</b>${(r.tonic!=cur.t||r.mode!=cur.m)?' (có thể đang chuyển giọng)':''}`)}
+function stopLive(silent){if(!live)return;const L=live;live=null;try{L.proc.disconnect();L.srcN.disconnect()}catch(e){}L.stream.getTracks().forEach(t=>t.stop());
+const len=L.raw[0].reduce((s,a)=>s+a.length,0);if(len>L.ctx.sampleRate*2){const b=new AudioBuffer({numberOfChannels:2,length:len,sampleRate:L.ctx.sampleRate});for(let c=0;c<2;c++){const d=b.getChannelData(c);let o=0;for(const a of L.raw[c]){d.set(a,o);o+=a.length}}origBuf=b;shifted={};window.hasVideo=false;window.showDlv?.();$('fname').textContent=`Bản thu ${Math.round(len/L.ctx.sampleRate)} giây`}
+L.ctx.close();$('lstop').hidden=true;$('lvw').hidden=true;if(!silent)lst(L.frames.length>=3?`Đã dừng. Key: <b>${lab(cur.t,cur.m)}</b>. Đoạn vừa thu có thể nghe lại ở key khác trong khung "Nghe ở key mới".`:'Đã dừng. Chưa đủ âm thanh để dò key.');
+if(L.frames.length>=3){tMode=cur.m;$('to').value=cur.t+','+cur.m;$('mMaj').setAttribute('aria-pressed',!tMode);$('mMin').setAttribute('aria-pressed',!!tMode);calc()}}
+$('lsys').onclick=()=>startLive('sys');$('lmic').onclick=()=>startLive('mic');$('lstop').onclick=()=>stopLive();
+setSemi(0);
+
+
+// ===== video export =====
+window.showDlv=()=>{$('dlv').hidden=!(window.hasVideo&&(dlns||solo))};showDlv();
+(async()=>{try{await window.claude?.use?.('downloads');showDlv()}catch(e){}})();
+var vrec=null;
+$('dlv').onclick=async()=>{const ps=t=>$('pst').textContent=t;if(vrec){vrec.stop();return}
+const v=$('vplayer');if(!window.hasVideo||!origBuf)return;if(!window.MediaRecorder||!v.captureStream){ps('Trình duyệt này không ghi được video. Hãy dùng Chrome hoặc Edge.');return}
+try{const b=await getShifted();stopP();const c=hctx2();const dest=c.createMediaStreamDestination();
+const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported(t));const ext=/mp4/.test(mt)?'mp4':'webm';
+v.pause();v.currentTime=0;v.muted=true;if(v.seeking)await new Promise(r=>v.addEventListener('seeked',r,{once:true}));
+const vs=v.captureStream();const st=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
+const rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:4e6,audioBitsPerSecond:192e3});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+const s2=c.createBufferSource();s2.buffer=b;s2.connect(dest);
+await v.play();rec.start(1000);s2.start();vrec=rec;$('dlv').textContent='■ Dừng ghi video';
+const tick=setInterval(()=>ps(`Đang ghi video ở key mới: ${Math.floor(v.currentTime)} / ${Math.floor(v.duration)} giây. Giữ trang này mở, cần thời gian bằng độ dài video.`),500);
+await new Promise(r=>{v.addEventListener('ended',r,{once:true});rec.addEventListener('stop',r,{once:true})});
+clearInterval(tick);try{s2.stop()}catch(e){}v.pause();v.muted=false;if(rec.state!='inactive'){await new Promise(r=>{rec.onstop=r;rec.stop()})}vrec=null;$('dlv').textContent='Tải video';
+const blob=new Blob(chunks,{type:mt.split(';')[0]});const[ft,fm]=$('from').value.split(',').map(Number);const base=($('fname').textContent||'video').replace(/\.[^.]+$/,'').slice(0,60);const fn=`${base} (${lab((ft+semi+120)%12,fm)}, ${semi>0?'+':''}${semi}).${ext}`;
+if(dlns)await dlns.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()}ps(`Đã lưu video ${ext.toUpperCase()}.`)}
+catch(e){vrec=null;$('dlv').textContent='Tải video';v.muted=false;ps(e?.code==='declined'?'Đã hủy lưu.':'Không ghi được video: '+(e.message||e.code))}};
+function hctx2(){actx=actx||new AudioContext();actx.resume();return actx}
+// ===== harmonica (real harp) =====
+function harpRender(){if(typeof setSemi!='function'||!$('from'))return;const[ft,fm]=$('from').value.split(',').map(Number);const t=(ft+(semi||0)+120)%12;$('hkey').textContent=`${lab(t,fm)} · ${vnl(t,fm)}`}
+const _calc=calc;calc=function(){_calc();harpRender()};
+const _setSemi=setSemi;setSemi=function(v){_setSemi(v);harpRender()};
+$('hbeat').onclick=()=>$('go').click();$('hstop').onclick=()=>$('stop').click();
+harpRender();
+// ===== fit music to my harp =====
+var myHarp=0,myType='t';try{myHarp=+(localStorage.getItem('myHarp')??0);myType=localStorage.getItem('myType')||'t'}catch(e){}$('mytype').value=myType;$('mytype').onchange=()=>{myType=$('mytype').value;try{localStorage.setItem('myType',myType)}catch(e){}fitRender()};
+$('mysel').innerHTML=NAMES.map((n,i)=>`<option value="${i}">Kèn ${n} (${VN[i]})</option>`).join('');$('mysel').value=myHarp;
+function fitRender(){const[ft,fm]=$('from').value.split(',').map(Number);const h=myHarp;$('morig').textContent=`${lab(ft,fm)} (${vnl(ft,fm)})`;
+const o=myType=='c'?(fm?[{t:(h+9)%12,p:'Không cần gạt',d:'Am trên kèn C, dễ nhất'},{t:(h+2)%12,p:'Vị trí 3 (Dm)',d:'phổ biến trong jazz, blues; chỉ 1 nốt dùng gạt'},{t:ft,p:'Giữ key gốc',d:'kèn chromatic chơi được mọi key nếu bạn quen dùng gạt'}]:[{t:h,p:'Không cần gạt',d:'cách dễ nhất'},{t:(h+7)%12,p:'Chỉ 1 nốt dùng gạt (F#)',d:'vẫn dễ chơi'},{t:(h+5)%12,p:'Chỉ 1 nốt dùng gạt (Bb)',d:'vẫn dễ chơi'},{t:ft,p:'Giữ key gốc',d:'kèn chromatic chơi được mọi key nếu bạn quen dùng gạt'}]):myType=='t'?(fm?[{t:(h+9)%12,p:'Giọng thứ song song',d:'cách chuẩn cho tremolo: đủ nốt, không cần bend'},{t:(h+2)%12,p:'Giọng thứ trên nốt Rê',d:'màu khác lạ hơn, nốt thứ 6 nghe sáng'}]:[{t:h,p:'Chơi thuận',d:'cách chuẩn cho tremolo, đủ nốt mọi quãng'},{t:(h+7)%12,p:'Chơi trên nốt Sol',d:'ít dùng, thiếu một nốt thăng'}]):(fm?[{t:(h+2)%12,p:'Vị trí 3',d:'phổ biến nhất cho bài thứ'},{t:(h+9)%12,p:'Vị trí 4',d:'nghe êm, thứ tự nhiên'}]:[{t:(h+7)%12,p:'Vị trí 2 (cross harp)',d:'blues, rock, pop'},{t:h,p:'Vị trí 1 (thuận)',d:'giai điệu sáng, dân ca'}]);
+$('fit').innerHTML=o.map(x=>{const d=shift(ft,x.t);return `<div><span>${x.p} · ${x.d}<br><b>Dời nhạc ${d>0?'+':''}${d} nửa cung (${cung(d)}) → nhạc ở key ${lab(x.t,fm)}</b><br><span class="small">Kèn ${{t:'tremolo',d:'diatonic',c:'chromatic'}[myType]} ${NAMES[h]} chơi bài ${lab(x.t,fm)} · ${x.p}</span></span><button data-d="${d}">▶ Đổi nhạc và phát</button></div>`}).join('')}
+$('mysel').onchange=()=>{myHarp=+$('mysel').value;try{localStorage.setItem('myHarp',myHarp)}catch(e){}harpRender()};
+$('fit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;const[ft,fm]=$('from').value.split(',').map(Number);
+$('to').value=((ft+d+120)%12)+','+fm;tMode=fm;$('mMaj').setAttribute('aria-pressed',!fm);$('mMin').setAttribute('aria-pressed',!!fm);calc();$('go').click()};
+const _hr=harpRender;harpRender=function(){_hr();fitRender()};
+fitRender();
+demo().catch(e=>{st('Hãy chọn file nhạc để bắt đầu.',0);$('kbig').textContent='–';console.error(e)});
+}
+
+// ===== i18n (VI/EN) =====
+{
+const EX={
+"Dò key bài hát":"Song key finder",
+"Tải lên bài hát, beat hoặc video (MP3, WAV, M4A, MP4, MOV, WebM…). Trang phân tích ngay trên máy bạn, không gửi file đi đâu, rồi báo key, cách tăng giảm cung để chuyển sang key khác, và cho nghe bài ở key mới.":"Upload a song, beat or video (MP3, WAV, M4A, MP4, MOV, WebM…). It is analysed right on your computer, nothing is uploaded anywhere. You get the key, how far to shift to reach another key, and can listen to the song in the new key.",
+"Chọn file nhạc / video":"Choose audio / video file","hoặc kéo thả vào đây":"or drag and drop it here",
+"Hoặc nghe trực tiếp":"Or listen live",
+"Bật nhạc ở bất kỳ đâu trên máy (YouTube, Spotify, phần mềm karaoke…), trang sẽ nghe và dò key liên tục.":"Play music anywhere on your computer (YouTube, Spotify, karaoke apps…) and the page listens and detects the key continuously.",
+"Nghe âm thanh trên máy":"Listen to computer audio","Nghe qua micro":"Listen via microphone","Dừng nghe":"Stop listening",
+"Key dò được":"Detected key","Các ứng viên khác, bấm để chọn nếu bạn nghe thấy đúng hơn:":"Other candidates, click one if it sounds more right to you:",
+"Chuyển sang key khác":"Change to another key","Key hiện tại":"Current key","Key muốn chuyển tới":"Target key",
+"Giọng trưởng":"Major","Giọng thứ":"Minor",
+"Mỗi ô: số nửa cung cần dịch từ key hiện tại, theo hướng gần nhất. 1 cung = 2 nửa cung.":"Each cell: semitones to shift from the current key, the shortest way. 1 tone = 2 semitones.",
+"Nghe ở key mới":"Listen in the new key",
+"Đổi tông bài nhạc, giữ nguyên tốc độ. Số nửa cung lấy theo key đích ở trên, hoặc chỉnh tay bằng − và +.":"Changes the pitch of the music and keeps the tempo. The semitone count follows the target key above, or adjust it with − and +.",
+"▶ Nghe bản đổi tông":"▶ Play transposed","▶ Nghe":"▶ Play","▶ Bản gốc":"▶ Original","■ Dừng":"■ Stop","Tải MP3":"Download MP3","Tải video":"Download video","■ Dừng ghi video":"■ Stop recording video",
+"Chọn tông nhạc theo kèn harmonica":"Match the music to your harmonica","Loại kèn":"Harmonica type","Tông kèn":"Harmonica key",
+"Tremolo 24 lỗ":"Tremolo 24-hole","Diatonic 10 lỗ (blues harp)":"Diatonic 10-hole (blues harp)","Chromatic (có nút gạt)":"Chromatic (with slide)",
+"Bài gốc ở key":"Original song key:",
+". Đổi tông chỉ dời cao độ, giọng thứ vẫn là giọng thứ, nên bài thứ không thể thành C trưởng. Để kèn của bạn chơi khớp, chọn một cách:":". Transposing only moves the pitch: a minor song stays minor, so it cannot become C major. To make your harmonica fit, pick one option:",
+"Key bài đang phát:":"Key now playing:","▶ Phát beat":"▶ Play beat","▶ Đổi nhạc và phát":"▶ Shift music and play",
+"Nốt xuất hiện nhiều nhất":"Most frequent notes","Cột đỏ là nốt thuộc giọng dò được.":"Red bars are notes in the detected key.",
+"Key theo từng đoạn":"Key by section","Mỗi ô khoảng 10 giây. Ô đỏ là đoạn khác key chính, có thể bài chuyển giọng ở đó.":"Each cell is about 10 seconds. Red cells differ from the main key, the song may modulate there.",
+"Cách trang này dò key":"How this page finds the key",
+"Âm thanh được chuyển về mono 11 kHz, cắt thành khung 0,74 giây, biến đổi Fourier để lấy cao độ từ 60 đến 2100 Hz, gom vào 12 nốt (chroma). Tổng chroma được so với mẫu giọng trưởng và thứ của Albrecht và Shanahan (một biến thể của Krumhansl-Schmuckler) ở cả 24 key; key tương quan cao nhất được chọn. Giọng trưởng và giọng thứ song song (ví dụ C và Am) dùng chung nốt nên đôi khi điểm rất sát nhau.":"Audio is converted to mono 11 kHz, cut into 0.74-second frames and run through a Fourier transform to get pitches from 60 to 2100 Hz, folded into 12 notes (chroma). The total chroma is compared with the Albrecht–Shanahan major and minor profiles (a variant of Krumhansl–Schmuckler) in all 24 keys; the best correlation wins. Relative major and minor keys (e.g. C and Am) share notes, so their scores can be very close.",
+"Nghe trực tiếp chỉ chạy khi mở bản tải về (file .html) bằng Chrome hoặc Edge, vì trang xem trong Claude bị chặn micro và thu âm thanh. Mọi phân tích chạy trên máy bạn, không gửi âm thanh đi đâu.":"Live listening only works in the downloaded .html file opened in Chrome or Edge, because the page inside Claude cannot use the microphone or capture audio. All analysis runs on your computer, no audio is sent anywhere.",
+"Đang tạo đoạn nhạc mẫu…":"Creating a sample clip…","Ví dụ tổng hợp, không phải bài hát thật":"Synthesized example, not a real song",
+"Đang hiển thị ví dụ: đoạn hợp âm tổng hợp ở La thứ. Hãy chọn file của bạn.":"Showing an example: a synthesized chord loop in A minor. Choose your own file.",
+"Xong. Bạn có thể chọn key muốn chuyển tới bên dưới.":"Done. You can pick a target key below.",
+"Đang đọc file…":"Reading file…","Đang giải mã âm thanh…":"Decoding audio…","Đang chuyển về mono…":"Converting to mono…","Đang phân tích nốt nhạc…":"Analysing notes…",
+"File quá ngắn để dò key (cần ít nhất vài giây).":"File too short to detect a key (needs a few seconds at least).",
+"Không đọc được file này. Hãy thử MP3 hoặc WAV.":"Can't read this file. Try MP3 or WAV.",
+"Không lấy được âm thanh từ video này. MP4, MOV, WebM thường được; với MKV/AVI hãy đổi sang MP4, hoặc phát video rồi dùng Nghe âm thanh trên máy.":"Can't get audio from this video. MP4, MOV and WebM usually work; convert MKV/AVI to MP4, or play the video and use Listen to computer audio.",
+"Hãy chọn file nhạc trước.":"Choose an audio file first.","Hãy chọn file nhạc để bắt đầu.":"Choose an audio file to start.",
+"Đang phát bản gốc.":"Playing the original.","Đang nén MP3…":"Encoding MP3…","Đang lưu…":"Saving…","Đã lưu file MP3.":"MP3 saved.","Đã hủy lưu.":"Save cancelled.",
+"Trình duyệt này không ghi được video. Hãy dùng Chrome hoặc Edge.":"This browser can't record video. Use Chrome or Edge.",
+"Bạn đã từ chối quyền nghe. Bấm lại và chọn Cho phép.":"You denied the permission. Click again and choose Allow.",
+"Trình duyệt này không hỗ trợ. Hãy dùng Chrome hoặc Edge trên máy tính.":"This browser isn't supported. Use Chrome or Edge on a computer.",
+"Trang xem trên Claude không được phép nghe âm thanh. Hãy mở file ":"The page inside Claude isn't allowed to capture audio. Open the file ",
+" (bản tải về) bằng Chrome hoặc Edge để dùng tính năng này.":" (the downloaded copy) in Chrome or Edge to use this feature.",
+"Chưa có âm thanh: khi chọn màn hình hoặc tab, hãy bật ô ":"No audio yet: when choosing a screen or tab, turn on ","Chia sẻ âm thanh hệ thống":"Share system audio"," (Share system audio) rồi thử lại.":" and try again.",
+"Đã dừng. Key: ":"Stopped. Key: ",". Đoạn vừa thu có thể nghe lại ở key khác trong khung \"Nghe ở key mới\".":". You can replay the recorded part in another key in \"Listen in the new key\".",
+"Đã dừng. Chưa đủ âm thanh để dò key.":"Stopped. Not enough audio to detect a key.",
+"Tác giả: MQN":"Author: MQN","giữ nguyên":"no change","gốc":"original","Am trên kèn C, dễ nhất":"Am on a C harp, easiest",
+};
+const NOTE={"Đô thăng":"C#","Mi giáng":"Eb","Fa thăng":"F#","La giáng":"Ab","Si giáng":"Bb","Đô":"C","Rê":"D","Mi":"E","Fa":"F","Sol":"G","La":"A","Si":"B"};
+const NR='(Đô thăng|Mi giáng|Fa thăng|La giáng|Si giáng|Đô|Rê|Mi|Fa|Sol|La|Si)';
+const tones=v=>{const n=v.replace(',','.');return n+(n=='1'||n=='0.5'?' tone':' tones')};
+const R=[
+[/^Tác giả: MQN · $/,'Author: MQN · '],
+[/Giữ key gốc/g,'Keep original key'],[/giữ nguyên/g,'no change'],[/ · gốc$/g,' · original'],[/Am trên kèn C, dễ nhất/g,'Am on a C harp, easiest'],
+[new RegExp('^([A-G][#b]?) · '+NR+'$'),'$1'],
+[/Kèn (\S+) \(([^)]+)\)/g,'$1 harmonica'],
+[/Kèn (tremolo|diatonic|chromatic) (\S+) chơi bài (\S+) · (.*)/g,(m,a,b,c,d)=>`${a[0].toUpperCase()+a.slice(1)} ${b} harmonica plays the song in ${c} · ${d}`],
+[new RegExp(NR+' (trưởng|thứ)','g'),(m,n,q)=>NOTE[n]+(q=='thứ'?' minor':' major')],
+[/giọng song song: /g,'relative key: '],
+[/Độ khớp (\d+)%/g,'Match $1%'],
+[/khá chắc chắn/g,'fairly confident'],[/tương đối, nên nghe kiểm tra/g,'moderate, check by ear'],[/tương đối, nghe thêm cho chắc/g,'moderate, keep listening'],
+[/chưa chắc, hai key đầu rất sát nhau/g,'uncertain, the top two keys are very close'],[/chưa chắc, cứ để nghe thêm/g,'uncertain, keep listening'],
+[/Dời nhạc ([+-]?\d+) nửa cung/g,'Shift music $1 semitones'],[/→ nhạc ở key/g,'→ music in'],
+[/Hoặc đi hướng kia: /g,'Or the other way: '],[/xa hơn nên dễ méo tiếng hơn\./g,'farther, so more likely to sound unnatural.'],
+[/Trên phần mềm\/đàn organ: chỉnh /g,'On software/keyboard: set '],[/\. Với guitar: kẹp capo ngăn (\d+)\./g,'. Guitar: capo on fret $1.'],
+[/\. Với guitar: hạ dây hoặc chơi thế bấm thấp hơn (\d+) ngăn\./g,'. Guitar: tune down or play $1 frets lower.'],[/\. Với guitar: không cần capo\./g,'. Guitar: no capo needed.'],
+[/Lưu ý: bạn đang đổi từ giọng (thứ|trưởng) sang giọng (thứ|trưởng)\. Dịch cao độ chỉ đổi chủ âm, không đổi tính chất trưởng\/thứ\. Nếu chỉ muốn hát hợp tông, hãy chọn (\S+)\./g,(m,a,b,c)=>`Note: you are going from ${a=='thứ'?'minor':'major'} to ${b=='thứ'?'minor':'major'}. Transposing only moves the tonic, it doesn't change major/minor. To just fit your voice, choose ${c}.`],
+[/Giữ key (\S+)/g,'Keep key $1'],
+[/Đang phát ở key (\S+) \(([+-]?\d+) nửa cung\)\./g,'Playing in $1 ($2 semitones).'],
+[/Đang đổi tông ([+-]?\d+) nửa cung… \(bài dài có thể mất vài giây\)/g,'Transposing $1 semitones… (long songs may take a few seconds)'],
+[/Đang ghi video ở key mới: (\d+) \/ (\d+) giây\. Giữ trang này mở, cần thời gian bằng độ dài video\./g,'Recording video in the new key: $1 / $2 s. Keep this page open, it takes as long as the video.'],
+[/Đã lưu video (\w+)\./g,'Video $1 saved.'],[/Không ghi được video: /g,"Couldn't record video: "],[/Không lưu được: /g,"Couldn't save: "],[/Không phát được: /g,"Couldn't play: "],[/không tải được bộ mã hóa MP3/g,"couldn't load the MP3 encoder"],
+[/Bản thu (\d+) giây/g,'Recording $1 s'],
+[/Đang nghe (âm thanh trên máy|micro)… cần vài giây để dò\./g,(m,a)=>`Listening to ${a=='micro'?'microphone':'computer audio'}… needs a few seconds.`],
+[/Đang nghe (\d+:\d+) · cả đoạn: /g,'Listening $1 · overall: '],[/ · 10 giây gần nhất: /g,' · last 10 s: '],[/ \(có thể đang chuyển giọng\)/g,' (may be modulating)'],
+[/(tăng|giảm) (\d+(?:,\d)?) cung/g,(m,a,v)=>(a=='tăng'?'up ':'down ')+tones(v)],
+[/([+-]?\d+) nửa cung/g,'$1 semitones'],[/(\d+(?:,\d)?) cung/g,(m,v)=>tones(v)],
+[/Không cần gạt/g,'No slide needed'],[/Vị trí 3 \(Dm\)/g,'3rd position (Dm)'],[/phổ biến trong jazz, blues; chỉ 1 nốt dùng gạt/g,'common in jazz and blues; only 1 slide note'],
+[/Giữ key gốc/g,'Keep original key'],[/kèn chromatic chơi được mọi key nếu bạn quen dùng gạt/g,'a chromatic plays in any key if you are used to the slide'],
+[/cách dễ nhất/g,'easiest'],[/Chỉ 1 nốt dùng gạt \((\S+)\)/g,'Only 1 slide note ($1)'],[/vẫn dễ chơi/g,'still easy'],
+[/Giọng thứ song song/g,'Relative minor'],[/cách chuẩn cho tremolo: đủ nốt, không cần bend/g,'standard for tremolo: all notes, no bending'],
+[/Giọng thứ trên nốt Rê/g,'Minor on D'],[/màu khác lạ hơn, nốt thứ 6 nghe sáng/g,'a different colour, the 6th sounds bright'],
+[/Chơi thuận/g,'Straight (1st position)'],[/cách chuẩn cho tremolo, đủ nốt mọi quãng/g,'standard for tremolo, all notes in every octave'],
+[/Chơi trên nốt Sol/g,'Played on G'],[/ít dùng, thiếu một nốt thăng/g,'rarely used, one sharp missing'],
+[/Vị trí (\d)/g,(m,n)=>n+({1:'st',2:'nd',3:'rd'}[n]||'th')+' position'],[/phổ biến nhất cho bài thứ/g,'most common for minor songs'],[/nghe êm, thứ tự nhiên/g,'smooth, natural minor'],
+[/\(thuận\)/g,'(straight)'],[/giai điệu sáng, dân ca/g,'bright melodies, folk'],
+[/Thổi/g,'Blow'],[/^Giảm nửa cung$/,'Down a semitone'],[/^Tăng nửa cung$/,'Up a semitone'],[/^Loại giọng đích$/,'Target mode'],[/^Chọn file nhạc hoặc video$/,'Choose audio or video file'],[/^Các nốt của giọng trên phím đàn$/,'Scale notes on a keyboard'],
+[/ trưởng$/g,' major'],[/ thứ$/g,' minor'],
+[new RegExp('^'+NR+'$'),(m,n)=>NOTE[n]],
+];
+const tr=t=>{const k=t.trim();if(EX[k]!=null)return t.replace(k,EX[k]);let o=t;for(const[a,b]of R)o=o.replace(a,b);return o};
+window.__tr=tr;
+let lang='vi';try{lang=localStorage.getItem('lang')||'vi'}catch(e){}
+const rec=new WeakMap(),arec=new WeakMap(),AT=['aria-label','title','label','placeholder'];
+const doText=(n,force)=>{if(!/\S/.test(n.data))return;const p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName))return;let r=rec.get(n);if(!r||n.data!==r.out)r={src:n.data};else if(!force)return;const out=lang=='en'?tr(r.src):r.src;r.out=out;rec.set(n,r);if(n.data!==out)n.data=out};
+const doAttr=(el,force)=>{let m=arec.get(el);for(const a of AT){if(!el.hasAttribute?.(a))continue;const v=el.getAttribute(a);m=m||{};let r=m[a];if(!r||v!==r.out)r={src:v};else if(!force)continue;const out=lang=='en'?tr(r.src):r.src;r.out=out;m[a]=r;if(v!==out)el.setAttribute(a,out)}if(m)arec.set(el,m)};
+const walk=(root,force)=>{if(root.nodeType==3){doText(root,force);return}if(root.nodeType!=1)return;doAttr(root,force);const w=document.createTreeWalker(root,5);let n;while(n=w.nextNode()){if(n.nodeType==3)doText(n,force);else doAttr(n,force)}};
+new MutationObserver(ms=>{for(const m of ms){if(m.type=='childList')m.addedNodes.forEach(n=>walk(n));else if(m.type=='characterData')doText(m.target);else doAttr(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
+const setLang=l=>{lang=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l;document.title=l=='en'?'Song key finder':'Dò key bài hát';document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));walk(document.body,true)};
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+setLang(lang);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
