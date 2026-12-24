@@ -3,6 +3,9 @@
 set -e
 REV=$1; SRC=/tmp/kd/index.html; OUT=/mnt/project-files/key-detector/Rev$REV
 rm -rf $OUT /tmp/app/src/index.html; mkdir -p $OUT/web-app $OUT/app-windows
+DATE=$(TZ=Asia/Ho_Chi_Minh date +%d/%m/%Y)
+sed -i -E "s#<span id=\"rev\">Rev[0-9]+</span> · [0-9/]+#<span id=\"rev\">Rev$REV</span> · $DATE#; s#<title>(.*) · Rev[0-9]+</title>#<title>\\1 · Rev$REV</title>#" $SRC
+grep -o "Rev$REV</span> · $DATE" $SRC >/dev/null || { echo "REV stamp failed"; exit 1; }
 # ---- app (electron) ----
 python3 - "$SRC" /tmp/app/src/index.html app <<'PY'
 import sys;s=open(sys.argv[1]).read()

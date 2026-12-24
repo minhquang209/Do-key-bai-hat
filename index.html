@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dò key bài hát</title>
+<title>Dò key bài hát · MQN · Rev03</title>
 <meta name="claude:search" content="Tác giả MQN. Có giao diện tiếng Việt và tiếng Anh. Công cụ dò tông (key) của bài hát hoặc beat nhạc ngay trong trình duyệt: tải file âm thanh hoặc video lên, trang phân tích nốt nhạc và báo key trưởng hay thứ. Có thể nghe trực tiếp âm thanh đang phát trên máy hoặc micro. Chọn key muốn chuyển tới để biết cần tăng hay giảm bao nhiêu cung và nửa cung, rồi nghe hoặc tải bản nhạc đã đổi tông mà giữ nguyên tốc độ. Chọn tông kèn harmonica bạn có, trang tính cần dời nhạc bao nhiêu để kèn chơi khớp. Giống máy dò key và bảng tính chuyển giọng (transpose) cho ca sĩ, nhạc công.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ff4f3e"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -71,7 +71,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:44px;di
 footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div class="w"><header><div class="top"><div><h1>Dò key bài hát</h1><p class="by">Tác giả: MQN · <span id="rev">Rev02</span> · 24/12/2026</p></div><div id="lang" role="group" aria-label="Language"><button data-l="vi" aria-pressed="true">VI</button><button data-l="en" aria-pressed="false">EN</button></div></div><p>Tải lên bài hát, beat hoặc video (MP3, WAV, M4A, MP4, MOV, WebM…). Trang phân tích ngay trên máy bạn, không gửi file đi đâu, rồi báo key, cách tăng giảm cung để chuyển sang key khác, và cho nghe bài ở key mới.</p></header></div>
+<div class="w"><header><div class="top"><div><h1>Dò key bài hát</h1><p class="by">Tác giả: MQN · <span id="rev">Rev03</span> · 24/12/2026</p></div><div id="lang" role="group" aria-label="Language"><button data-l="vi" aria-pressed="true">VI</button><button data-l="en" aria-pressed="false">EN</button></div></div><p>Tải lên bài hát, beat hoặc video (MP3, WAV, M4A, MP4, MOV, WebM…). Trang phân tích ngay trên máy bạn, không gửi file đi đâu, rồi báo key, cách tăng giảm cung để chuyển sang key khác, và cho nghe bài ở key mới.</p></header></div>
 <div class="hero"><div class="w">
  <div>
   <div id="drop" tabindex="0" role="button" aria-label="Chọn file nhạc hoặc video"><span class="btn" style="display:inline-flex;align-items:center">Chọn file nhạc / video</span><span>hoặc kéo thả vào đây</span><input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.m4v,.mov,.webm,.mkv" hidden></div>
@@ -427,7 +427,7 @@ const doText=(n,force)=>{if(!/\S/.test(n.data))return;const p=n.parentNode;if(!p
 const doAttr=(el,force)=>{let m=arec.get(el);for(const a of AT){if(!el.hasAttribute?.(a))continue;const v=el.getAttribute(a);m=m||{};let r=m[a];if(!r||v!==r.out)r={src:v};else if(!force)continue;const out=lang=='en'?tr(r.src):r.src;r.out=out;m[a]=r;if(v!==out)el.setAttribute(a,out)}if(m)arec.set(el,m)};
 const walk=(root,force)=>{if(root.nodeType==3){doText(root,force);return}if(root.nodeType!=1)return;doAttr(root,force);const w=document.createTreeWalker(root,5);let n;while(n=w.nextNode()){if(n.nodeType==3)doText(n,force);else doAttr(n,force)}};
 new MutationObserver(ms=>{for(const m of ms){if(m.type=='childList')m.addedNodes.forEach(n=>walk(n));else if(m.type=='characterData')doText(m.target);else doAttr(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
-const setLang=l=>{lang=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l;document.title=l=='en'?'Song key finder':'Dò key bài hát';document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));walk(document.body,true)};
+const setLang=l=>{lang=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l;document.title=(l=='en'?'Song key finder':'Dò key bài hát')+' · MQN · '+(document.getElementById('rev')?.textContent||'');document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));walk(document.body,true)};
 document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 setLang(lang);
 }

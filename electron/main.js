@@ -1,7 +1,7 @@
 const {app,BrowserWindow,session,desktopCapturer,shell,protocol,net}=require('electron');const path=require('path');const {pathToFileURL}=require('url');
 // serve the app from app://local/ so web features (workers, wasm, fetch) behave like on a normal https site
 protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
-function create(){const w=new BrowserWindow({width:1280,height:900,title:'Dò key bài hát · MQN',icon:path.join(__dirname,'icon.png'),autoHideMenuBar:true,webPreferences:{contextIsolation:true}});
+function create(){const w=new BrowserWindow({width:1280,height:900,title:'Dò key bài hát · MQN · Rev'+String(require('./package.json').version.split('.')[2]).padStart(2,'0'),icon:path.join(__dirname,'icon.png'),autoHideMenuBar:true,webPreferences:{contextIsolation:true}});
 w.loadURL('app://local/index.html');
 w.webContents.setWindowOpenHandler(({url})=>{if(/^https:/.test(url))shell.openExternal(url);return{action:'deny'}});
 w.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('app:')){e.preventDefault();if(/^https:/.test(url))shell.openExternal(url)}})}

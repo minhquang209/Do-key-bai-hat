@@ -1,6 +1,6 @@
 # Dò key bài hát · Song key finder
 
-Tác giả / Author: **MQN** · Rev02 (24/12/2026)
+Tác giả / Author: **MQN** · Rev03 (24/12/2026)
 
 Dò key (tông) của bài hát hoặc beat, tính tăng giảm cung để chuyển key, nghe và tải bản đã đổi tông (giữ nguyên tốc độ), và chọn tông nhạc theo kèn harmonica (tremolo, diatonic, chromatic). Giao diện Tiếng Việt / English.
 
