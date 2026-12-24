@@ -13,6 +13,7 @@ if sys.argv[3]=='pwa':
   s=s.replace('</body>','<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body>')
 open(sys.argv[2],'w').write(s)
 PY
+rm -rf /tmp/app/src/ffmpeg && cp -r /tmp/web/ffmpeg /tmp/app/src/ffmpeg
 cd /tmp/app && sed -i "s/\"version\":\"[^\"]*\"/\"version\":\"1.0.$((10#$REV))\"/" src/package.json
 npx electron-packager src "Do Key Bai Hat" --platform=win32 --arch=x64 --icon=icon.ico --out=dist --overwrite --app-copyright="MQN" --app-version="1.0.$((10#$REV))" >/dev/null
 rm -rf dist/DoKeyBaiHat && mv "dist/Do Key Bai Hat-win32-x64" dist/DoKeyBaiHat && rm -f DoKeyBaiHat.zip && (cd dist && zip -qr -9 ../DoKeyBaiHat.zip DoKeyBaiHat)
@@ -27,7 +28,7 @@ s=s.replace('<link rel="preconnect"','<link rel="manifest" href="manifest.webman
 s=s.replace('</body>','<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body>')
 open(sys.argv[2],'w').write(s)
 PY
-cp /tmp/app/src/lame.min.js $OUT/web-app/
+cp /tmp/app/src/lame.min.js $OUT/web-app/ && cp -r /tmp/web/ffmpeg $OUT/web-app/ffmpeg
 python3 -c "
 from PIL import Image;im=Image.open('/tmp/app/src/icon.png')
 for n in (192,512):im.resize((n,n)).save('$OUT/web-app/icon-%d.png'%n)"
